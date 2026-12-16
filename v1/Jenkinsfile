@@ -1,0 +1,54 @@
+
+pipeline {
+    agent any
+
+    options {
+        timestamps()
+        disableConcurrentBuilds()
+    }
+
+    stages {
+
+        stage('Checkout') {
+            steps {
+                echo 'Checking out source code...'
+                checkout scm
+            }
+        }
+
+        stage('Repository Validation') {
+            steps {
+                echo 'Validating repository...'
+
+                sh '''
+                    echo "Repository: $PWD"
+                    echo "Git version:"
+                    git --version
+
+                    echo "Repository files:"
+                    ls -la
+                '''
+            }
+        }
+
+        stage('Pipeline Verification') {
+            steps {
+                echo 'Jenkins pipeline executed successfully!'
+            }
+        }
+    }
+
+    post {
+        success {
+            echo 'BUILD SUCCESSFUL'
+        }
+
+        failure {
+            echo 'BUILD FAILED'
+        }
+
+        always {
+            echo 'Pipeline execution completed.'
+        }
+    }
+}
