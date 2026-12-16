@@ -1,1 +1,27 @@
 v1/app/cred/
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Virtual environments
+.myenv/
+.venv/
+venv/
+
+# Django
+*.sqlite3
+staticfiles/
+media/
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store

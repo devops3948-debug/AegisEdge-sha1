@@ -1,4 +1,3 @@
-
 pipeline {
     agent any
 
@@ -44,7 +43,7 @@ pipeline {
                 sh '''
                     echo "Checking repository structure..."
 
-                    test -d app || {
+                    test -d v1/app || {
                         echo "ERROR: app directory missing"
                         exit 1
                     }
@@ -63,7 +62,7 @@ pipeline {
             steps {
                 sh '''
                     echo "===== APPLICATION FILES ====="
-                    find app -maxdepth 3 -type f -print
+                    find v1/app -maxdepth 3 -type f -print
                 '''
             }
         }
