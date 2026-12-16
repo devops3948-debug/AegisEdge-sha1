@@ -5,50 +5,88 @@ pipeline {
     options {
         timestamps()
         disableConcurrentBuilds()
+        buildDiscarder(logRotator(
+            numToKeepStr: '20'
+        ))
+    }
+
+    environment {
+        PROJECT_NAME = 'secure-linux-platform'
+        PROJECT_VERSION = 'v1'
     }
 
     stages {
 
         stage('Checkout') {
             steps {
-                echo 'Checking out source code...'
+                echo 'Checking out GitHub repository...'
                 checkout scm
+            }
+        }
+
+        stage('Environment Check') {
+            steps {
+                sh '''
+                    echo "===== ENVIRONMENT ====="
+                    echo "Project: $PROJECT_NAME"
+                    echo "Version: $PROJECT_VERSION"
+                    echo "Workspace: $WORKSPACE"
+
+                    echo "===== SYSTEM ====="
+                    uname -a
+                    git --version
+                '''
             }
         }
 
         stage('Repository Validation') {
             steps {
-                echo 'Validating repository...'
-
                 sh '''
-                    echo "Repository: $PWD"
-                    echo "Git version:"
-                    git --version
+                    echo "Checking repository structure..."
 
-                    echo "Repository files:"
-                    ls -la
+                    test -d app || {
+                        echo "ERROR: app directory missing"
+                        exit 1
+                    }
+
+                    test -f v1/Jenkinsfile || {
+                        echo "ERROR: Jenkinsfile missing"
+                        exit 1
+                    }
+
+                    echo "Repository structure validated."
                 '''
             }
         }
 
-        stage('Pipeline Verification') {
+        stage('Application Inspection') {
             steps {
-                echo 'Jenkins pipeline executed successfully!'
+                sh '''
+                    echo "===== APPLICATION FILES ====="
+                    find app -maxdepth 3 -type f -print
+                '''
+            }
+        }
+
+        stage('Build Validation') {
+            steps {
+                echo 'Application build validation placeholder.'
+                echo 'Actual application build will be integrated next.'
             }
         }
     }
 
     post {
         success {
-            echo 'BUILD SUCCESSFUL'
+            echo 'SUCCESS: CI pipeline completed.'
         }
 
         failure {
-            echo 'BUILD FAILED'
+            echo 'FAILURE: CI pipeline encountered an error.'
         }
 
         always {
-            echo 'Pipeline execution completed.'
+            echo "Pipeline execution completed."
         }
     }
 }
